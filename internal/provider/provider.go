@@ -210,7 +210,7 @@ func New(version string) func() provider.Provider {
 // deprecationWarning returns a warning diagnostic announcing that the provider is deprecated.
 func deprecationWarning() diag.Diagnostic {
 	detail := "The CyberArk Terraform provider (cyberark/cyberark) is being deprecated and will no longer receive new features. " +
-		"Plan to migrate to its replacement."
+		"Plan to migrate to its replacement: The IDSEC Terraform Provider."
 	if migrationDocsURL != "" {
 		detail += " See the migration documentation: " + migrationDocsURL
 	}
