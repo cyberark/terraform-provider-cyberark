@@ -24,6 +24,11 @@ const (
 	cloudAuthURL       = "https://%s.id.cyberark.cloud"
 	cloudPamURL        = "https://%s.privilegecloud.cyberark.cloud"
 	cloudSecretsHubURL = "https://%s.secretshub.cyberark.cloud"
+
+	// migrationDocsURL is the location of the migration documentation.
+	// TODO: set once the hosting location of the migration docs is confirmed.
+	// While empty, the deprecation warning is shown without a link.
+	migrationDocsURL = ""
 )
 
 // secretsHubProvider defines the provider implementation.
@@ -100,6 +105,8 @@ func (p *secretsHubProvider) Configure(ctx context.Context, req provider.Configu
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	resp.Diagnostics.Append(deprecationWarning())
 
 	// Validate the provider configuration data here
 	// because in the ValidateConfig method env variables (e.g. client_secret, pvwa_password) are not yet resolved
@@ -198,6 +205,16 @@ func New(version string) func() provider.Provider {
 			version: version,
 		}
 	}
+}
+
+// deprecationWarning returns a warning diagnostic announcing that the provider is deprecated.
+func deprecationWarning() diag.Diagnostic {
+	detail := "The CyberArk Terraform provider (cyberark/cyberark) is being deprecated and will no longer receive new features. " +
+		"Plan to migrate to its replacement."
+	if migrationDocsURL != "" {
+		detail += " See the migration documentation: " + migrationDocsURL
+	}
+	return diag.NewWarningDiagnostic("CyberArk provider is deprecated", detail)
 }
 
 func validateProviderConfigModel(data secretsHubProviderModel) (diags diag.Diagnostics) {
