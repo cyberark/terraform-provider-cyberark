@@ -29,7 +29,6 @@ type SecretStore interface {
 type SyncPolicy interface {
 	AddSyncPolicy(ctx context.Context, pi PolicyInput) (*PolicyExternalOutput, error)
 	GetSyncPolicy(ctx context.Context, policyID string) (*PolicyExternalOutput, error)
-	GetSecretFilter(ctx context.Context, storeID string, filterID string) (*SecretFilterOutput, error)
 	DeleteSyncPolicy(ctx context.Context, policyID string) error
 	UpdateSyncPolicy(ctx context.Context, policyID string, pi PolicyInput) (*PolicyExternalOutput, error)
 }
@@ -411,31 +410,4 @@ func NewSecretsHubAPI(baseURL string, authToken []byte) SecretsHubAPI {
 		client:    NewClientWithToken(baseURL, true, authToken, true),
 		authToken: authToken,
 	}
-}
-
-func (a *secretsHubAPI) GetSecretFilter(ctx context.Context, storeID string, filterID string) (*SecretFilterOutput, error) {
-	response, err := a.client.DoRequest(
-		ctx,
-		"GET",
-		fmt.Sprintf("/api/secret-stores/%s/filters/%s", storeID, filterID),
-		nil,
-		map[string]string{},
-		map[string]string{},
-	)
-
-	if err != nil {
-		return nil, err
-	}
-
-	if response.StatusCode != 200 {
-		return nil, APIErrorFromResponse(response.StatusCode, response.Body)
-	}
-
-	output := SecretFilterOutput{}
-	err = json.NewDecoder(response.Body).Decode(&output)
-	if err != nil {
-		return nil, err
-	}
-
-	return &output, nil
 }
