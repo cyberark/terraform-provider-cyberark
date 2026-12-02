@@ -209,10 +209,11 @@ func New(version string) func() provider.Provider {
 
 // deprecationWarning returns a warning diagnostic announcing that the provider is deprecated.
 func deprecationWarning() diag.Diagnostic {
-	detail := "The CyberArk Terraform provider (cyberark/cyberark) is being deprecated and will no longer receive new features. " +
-		"Plan to migrate to its replacement: The IDSEC Terraform Provider."
+	detail := "The cyberark/cyberark provider is deprecated and will no longer be supported after June 1, 2027. " +
+		"Until then, only security patches and critical bug fixes will be released.\n\n" +
+		"Migrate to the cyberark/idsec provider: https://registry.terraform.io/providers/cyberark/idsec/latest"
 	if migrationDocsURL != "" {
-		detail += " See the migration documentation: " + migrationDocsURL
+		detail += "\nMigration guide: " + migrationDocsURL
 	}
 	return diag.NewWarningDiagnostic("CyberArk provider is deprecated", detail)
 }
