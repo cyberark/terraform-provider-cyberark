@@ -4,13 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.11] - 2026-12-07
 
 ### Changed
 - `cyberark_sync_policy`: reading or importing a sync policy no longer makes a second call to the secret store filters endpoint. The Safe name and type come from the sync policy response only.
 
 ### Deprecated
-- The provider is deprecated and will no longer be supported after June 1, 2027. A warning is now emitted when the provider is configured, pointing to the `cyberark/idsec` provider and the migration documentation.
+- The provider is deprecated and will no longer be supported after June 1, 2027. A warning is now emitted when the provider is configured, pointing to the `cyberark/idsec` provider and to the migration guides for Privilege Cloud and PAM-SH.
 
 ## [0.3.10] - 2026-11-17
 

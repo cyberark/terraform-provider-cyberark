@@ -25,10 +25,9 @@ const (
 	cloudPamURL        = "https://%s.privilegecloud.cyberark.cloud"
 	cloudSecretsHubURL = "https://%s.secretshub.cyberark.cloud"
 
-	// migrationDocsURL is the location of the migration documentation.
-	// TODO: set once the hosting location of the migration docs is confirmed.
-	// While empty, the deprecation warning is shown without a link.
-	migrationDocsURL = ""
+	// Migration guides shown in the deprecation warning.
+	migrationDocsPrivCloudURL = "https://docs.cyberark.com/secrets-hub-privilege-cloud/latest/en/secretshubcontent/sh-terraform-migrate-to-idsec/"
+	migrationDocsPAMSHURL     = "https://docs.cyberark.com/secrets-hub-pam-sh/latest/en/secretshubcontent/sh-terraform-migrate-to-idsec/"
 )
 
 // secretsHubProvider defines the provider implementation.
@@ -211,10 +210,10 @@ func New(version string) func() provider.Provider {
 func deprecationWarning() diag.Diagnostic {
 	detail := "The cyberark/cyberark provider is deprecated and will no longer be supported after June 1, 2027. " +
 		"Until then, only security patches and critical bug fixes will be released.\n\n" +
-		"Migrate to the cyberark/idsec provider: https://registry.terraform.io/providers/cyberark/idsec/latest"
-	if migrationDocsURL != "" {
-		detail += "\nMigration guide: " + migrationDocsURL
-	}
+		"Migrate to the cyberark/idsec provider: https://registry.terraform.io/providers/cyberark/idsec/latest\n\n" +
+		"Migration guides:\n" +
+		"- Privilege Cloud: " + migrationDocsPrivCloudURL + "\n" +
+		"- PAM-SH: " + migrationDocsPAMSHURL
 	return diag.NewWarningDiagnostic("CyberArk provider is deprecated", detail)
 }
 
