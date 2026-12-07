@@ -98,11 +98,6 @@ func (m *MockSecretsHubAPI) GetSyncPolicies(ctx context.Context) (*SyncResponse,
 	return args.Get(0).(*SyncResponse), args.Error(1)
 }
 
-func (m *MockSecretsHubAPI) GetSecretFilter(ctx context.Context, storeID string, filterID string) (*SecretFilterOutput, error) {
-	args := m.Called(ctx, storeID, filterID)
-	return args.Get(0).(*SecretFilterOutput), args.Error(1)
-}
-
 func (m *MockSecretsHubAPI) DeleteSyncPolicy(ctx context.Context, policyID string) error {
 	args := m.Called(ctx, policyID)
 	return args.Error(0)

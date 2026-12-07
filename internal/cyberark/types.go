@@ -261,7 +261,6 @@ type PolicyInput struct {
 
 // FilterResponse represents the policy filter response
 type FilterResponse struct {
-	ID   *string         `json:"id"`
 	Type *string         `json:"type"`
 	Data *SafeDataFilter `json:"data"`
 }
@@ -291,14 +290,4 @@ type PolicyExternalOutput struct {
 type SyncResponse struct {
 	Count    int32                   `json:"count"`
 	Policies []*PolicyExternalOutput `json:"policies"`
-}
-
-type SecretFilterOutput struct {
-	ID        *string         `json:"id"`
-	Type      *string         `json:"type"`
-	Data      *SafeDataFilter `json:"data"`
-	CreatedAt *string         `json:"createdAt"`
-	UpdatedAt *string         `json:"updatedAt"`
-	CreatedBy *string         `json:"createdBy"`
-	UpdatedBy *string         `json:"updatedBy"`
 }

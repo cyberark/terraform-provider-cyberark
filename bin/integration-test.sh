@@ -125,6 +125,35 @@ function terraformExecute() {
   dockerCompose exec -T terraform sh -ec "$@"
 }
 
+# Summary of the provider deprecation warning (see deprecationWarning() in internal/provider/provider.go).
+DEPRECATION_WARNING="CyberArk provider is deprecated"
+
+# Fails when the output of a terraform command does not contain the provider deprecation warning.
+function assert_deprecation_warning() {
+  local description="$1"
+  local output="$2"
+
+  if ! grep -qF "$DEPRECATION_WARNING" <<< "$output"; then
+    echo "FAILED: '${description}' did not show the deprecation warning: \"${DEPRECATION_WARNING}\""
+    return 1
+  fi
+}
+
+# Runs a single terraform command that configures the provider (plan, apply, import, destroy)
+# and verifies that the deprecation warning is shown.
+function terraform_run_with_deprecation_check() {
+  local test_dir="$1"
+  local command="$2"
+  local output
+
+  if ! output=$(terraformExecute "cd $test_dir && $command" 2>&1); then
+    echo "$output"
+    return 1
+  fi
+  echo "$output"
+  assert_deprecation_warning "$test_dir: $command" "$output"
+}
+
 function terraform_import_with_retry() {
   local test_dir="$1"
   local address="$2"
@@ -134,9 +163,10 @@ function terraform_import_with_retry() {
   local attempt output
 
   for ((attempt = 1; attempt <= max_attempts; attempt++)); do
-    if output=$(terraformExecute "cd $test_dir/update && terraform init && terraform import $address $resource_id" 2>&1); then
+    if output=$(terraformExecute "cd $test_dir/update && terraform init && terraform import -no-color $address $resource_id" 2>&1); then
       echo "$output"
-      return 0
+      assert_deprecation_warning "$test_dir/update: terraform import" "$output"
+      return $?
     fi
     echo "$output"
     if [[ -z "$retry_error" ]] || ! grep -qF "$retry_error" <<< "$output" || ((attempt == max_attempts)); then
@@ -165,11 +195,9 @@ function test_resource_crud() {
 
   # Step 1: Create Resource
   echo "Step 1: Creating ${resource_name}"
-  if ! terraformExecute "cd $test_dir/create && \
-    terraform init && \
-    terraform validate && \
-    terraform plan && \
-    terraform apply -auto-approve"; then
+  if ! terraformExecute "cd $test_dir/create && terraform init && terraform validate" ||
+    ! terraform_run_with_deprecation_check "$test_dir/create" "terraform plan -no-color" ||
+    ! terraform_run_with_deprecation_check "$test_dir/create" "terraform apply -no-color -auto-approve"; then
     echo "FAILED: ${resource_name} creation failed"
     return 1
   fi
@@ -207,10 +235,9 @@ function test_resource_crud() {
     echo "Skipping update for sync_policy as update is not supported"
   else
     # Step 3: Update the Resource
-    if ! terraformExecute "cd $test_dir/update && \
-      terraform validate && \
-      terraform plan && \
-      terraform apply -auto-approve"; then
+    if ! terraformExecute "cd $test_dir/update && terraform validate" ||
+      ! terraform_run_with_deprecation_check "$test_dir/update" "terraform plan -no-color" ||
+      ! terraform_run_with_deprecation_check "$test_dir/update" "terraform apply -no-color -auto-approve"; then
       echo "FAILED: ${resource_name} update command failed"
       return 1
     fi
@@ -225,7 +252,7 @@ function test_resource_crud() {
 
   # Step 4: Delete the Resource
   echo "Step 4: Deleting ${resource_name}"
-  if ! terraformExecute "cd $test_dir/update && terraform destroy -auto-approve"; then
+  if ! terraform_run_with_deprecation_check "$test_dir/update" "terraform destroy -no-color -auto-approve"; then
     echo "FAILED: ${resource_name} deletion failed"
     return 1
   fi
